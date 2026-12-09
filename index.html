@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>MurciaGram · Inspiración visual de la Región de Murcia</title>
+  <meta name="description" content="MurciaGram: galería visual con el patrimonio histórico, natural y gastronómico de los municipios de la Región de Murcia. Descubre Lorca, Cartagena, Águilas, Mula y más.">
+  <meta name="robots" content="index, follow">
+  <meta name="author" content="MurciaGram">
+  <meta name="theme-color" content="#0F5C7A">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="MurciaGram · Inspiración visual de la Región de Murcia">
+  <meta property="og:description" content="Patrimonio histórico, natural y gastronómico de los municipios de la Región de Murcia en una galería estilo Pinterest.">
+  <meta property="og:locale" content="es_ES">
+  <style>
+/* ==========================================================
+   MurciaGram · CSS3 · Mobile-first + sintaxis de rangos
+   Paleta: mar #0F5C7A · pimentón #C0392B · huerta #2F6B4F
+           limón #F2C94C · tinta #1B2A33 · fondo #F3F6F2
+   ========================================================== */
+
+:root {
+  --mar: #0f5c7a;
+  --pimenton: #c0392b;
+  --huerta: #2f6b4f;
+  --limon: #f2c94c;
+  --tinta: #1b2a33;
+  --fondo: #f3f6f2;
+  --borde: #d4ddd6;
+  --radio: 16px;
+  --gap: 1rem;
+  --ease-card: cubic-bezier(0.34, 1.56, 0.64, 1);   /* rebote suave */
+  --ease-overlay: cubic-bezier(0.22, 0.61, 0.36, 1); /* deceleración */
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+  line-height: 1.5;
+  color: var(--tinta);
+  background: var(--fondo);
+}
+
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+
+:focus-visible { outline: 3px solid var(--limon); outline-offset: 3px; }
+
+/* ---------- BASE = MÓVIL (< 600px) ---------- */
+
+.site-header {
+  background: var(--mar);
+  color: #fff;
+  padding: 1.25rem 1rem 0.75rem;
+}
+.logo {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 2.1rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.tagline { margin: 0.1rem 0 0.75rem; opacity: 0.9; font-size: 0.95rem; }
+
+.site-nav ul {
+  display: flex; flex-wrap: wrap; gap: 0.5rem;
+  margin: 0; padding: 0; list-style: none;
+}
+.site-nav a {
+  display: inline-block; padding: 0.4rem 0.9rem;
+  border-radius: 999px; text-decoration: none;
+  background: rgb(255 255 255 / 0.15);
+  transition: background 0.2s ease;
+}
+.site-nav a:hover { background: var(--limon); color: var(--tinta); }
+
+.side-menu {
+  padding: 1rem;
+  background: #fff;
+  border-bottom: 1px solid var(--borde);
+}
+.side-title { margin: 0 0 0.5rem; font-size: 1.1rem; color: var(--mar); }
+.side-menu ul {
+  display: flex; flex-wrap: wrap; gap: 0.4rem 1rem;
+  margin: 0; padding: 0; list-style: none;
+}
+.side-menu a { text-decoration: none; border-bottom: 2px solid var(--limon); }
+.side-menu a:hover { color: var(--pimenton); }
+
+.main-content { padding: var(--gap); }
+
+/* Galería: una columna con Flexbox */
+.gallery {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+
+/* ---------- TARJETA ---------- */
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  box-shadow: 0 4px 14px rgb(27 42 51 / 0.1), 0 14px 30px -10px rgb(27 42 51 / 0.18);
+  overflow: hidden;
+  order: var(--orden, 0);  /* FASE JS: se reordenará con --orden o la propiedad order */
+  transition:
+    transform 0.35s var(--ease-card),
+    box-shadow 0.35s var(--ease-overlay),
+    border-color 0.35s var(--ease-overlay);
+}
+.card:hover,
+.card:focus-within {
+  transform: scale(1.03);
+  border-color: var(--mar);
+  box-shadow: 0 8px 20px rgb(15 92 122 / 0.22), 0 26px 44px -12px rgb(15 92 122 / 0.35);
+}
+
+/* Imagen + overlay estilo Pinterest */
+.card-media { position: relative; margin: 0; overflow: hidden; }
+.card-media img {
+  width: 100%;
+  filter: brightness(1);
+  transition: filter 0.4s var(--ease-overlay), transform 0.6s var(--ease-overlay);
+}
+.overlay {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; justify-content: space-between;
+  padding: 1rem;
+  color: #fff;
+  background: linear-gradient(to top, rgb(0 0 0 / 0.55), rgb(0 0 0 / 0.15) 60%);
+  opacity: 0;                      /* inicialmente oculto */
+  transition: opacity 0.35s var(--ease-overlay);
+}
+.card:hover .overlay,
+.card:focus-within .overlay { opacity: 1; }
+.card:hover .card-media img,
+.card:focus-within .card-media img { filter: brightness(0.7); transform: scale(1.05); }
+
+.overlay-text { margin: 0; font-size: 0.95rem; text-shadow: 0 1px 4px rgb(0 0 0 / 0.5); }
+.overlay-actions {
+  display: flex; justify-content: flex-end; gap: 0.6rem;
+  margin: 0; padding: 0; list-style: none;
+}
+.like-btn, .link-btn {
+  display: grid; place-items: center;
+  width: 44px; height: 44px;
+  border: 0; border-radius: 50%;
+  background: #fff; color: var(--tinta);
+  cursor: pointer; text-decoration: none;
+  transition: transform 0.25s var(--ease-card), background 0.2s ease, color 0.2s ease;
+}
+.like-btn:hover, .link-btn:hover { transform: scale(1.15); background: var(--limon); }
+.like-btn svg, .link-btn svg { fill: currentColor; }
+.like-btn .heart { fill: none; stroke: currentColor; stroke-width: 2; transition: fill 0.2s ease; }
+
+/* Clases preparadas para la fase JS (corazón relleno + reordenación) */
+.like-btn[aria-pressed="true"], .like-btn.is-liked { color: var(--pimenton); }
+.like-btn[aria-pressed="true"] .heart, .like-btn.is-liked .heart { fill: var(--pimenton); }
+.card.is-liked { --orden: -1; }
+
+.card-body { padding: 0.9rem 1rem 0; }
+.card-title { margin: 0; font-family: Georgia, serif; font-size: 1.3rem; }
+.card-desc { margin: 0.25rem 0 0; font-size: 0.92rem; color: #4a5a63; }
+
+/* Efecto permanente (checkbox + :checked) */
+.card-actions { padding: 0.9rem 1rem 1rem; margin-top: auto; }
+.save-toggle {
+  position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none;
+}
+.save-btn {
+  display: block; text-align: center; cursor: pointer;
+  padding: 0.65rem 1rem; border-radius: 999px;
+  border: 2px solid var(--mar); color: var(--mar); font-weight: 700;
+  transition: background 0.3s var(--ease-overlay), color 0.3s var(--ease-overlay), transform 0.2s ease;
+}
+.save-btn:hover { background: rgb(15 92 122 / 0.08); }
+.save-btn:active { transform: scale(0.97); }
+.save-on { display: none; }
+.save-toggle:focus-visible + .save-btn { outline: 3px solid var(--limon); outline-offset: 3px; }
+.save-toggle:checked + .save-btn { background: var(--huerta); border-color: var(--huerta); color: #fff; }
+.save-toggle:checked + .save-btn .save-off { display: none; }
+.save-toggle:checked + .save-btn .save-on { display: inline; }
+.card:has(.save-toggle:checked) {
+  border-color: var(--huerta);
+  box-shadow: 0 0 0 4px rgb(47 107 79 / 0.25), 0 14px 30px -10px rgb(47 107 79 / 0.4);
+}
+
+.site-footer {
+  padding: 1.25rem 1rem; text-align: center; font-size: 0.85rem;
+  background: var(--tinta); color: #dfe7e2;
+}
+.site-footer p { margin: 0; }
+
+/* ---------- TABLETA: 600px – 800px (2 columnas, Flexbox multidireccional) ---------- */
+@media (width >= 600px) and (width <= 800px) {
+  .gallery {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .card { flex: 1 1 calc(50% - var(--gap)); max-width: calc(50% - var(--gap) / 2); }
+  .site-header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 1.5rem; padding-inline: 2rem; }
+  .tagline { margin: 0; }
+  .site-nav { margin-left: auto; }
+  .main-content { padding: 1.5rem 2rem; }
+}
+
+/* ---------- ESCRITORIO: > 800px (CSS Grid avanzado) ---------- */
+@media (width > 800px) {
+  body {
+    display: grid;
+    grid-template-columns: 250px 1fr;           /* aside de tamaño fijo */
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas:
+      "header header"
+      "aside  main"
+      "footer footer";
+    min-height: 100vh;
+  }
+  .site-header {
+    grid-area: header;
+    display: flex; align-items: baseline; gap: 1.5rem;
+    padding: 1.25rem 2rem;
+  }
+  .tagline { margin: 0; }
+  .site-nav { margin-left: auto; }
+
+  .side-menu {
+    grid-area: aside;
+    position: sticky; top: 0; align-self: start;
+    height: 100vh; overflow-y: auto;
+    border-bottom: 0; border-right: 1px solid var(--borde);
+    padding: 1.5rem;
+  }
+  .side-menu ul { flex-direction: column; gap: 0.7rem; }
+
+  .main-content { grid-area: main; padding: 2rem; }
+  .gallery { flex-direction: row; flex-wrap: wrap; gap: 1.5rem; }   /* galería Flexbox fluida */
+  .card { flex: 1 1 260px; max-width: 360px; }
+
+  .site-footer { grid-area: footer; }
+}
+
+/* ---------- IMPRESIÓN ---------- */
+@media print {
+  body { display: block; background: #fff; color: #000; font-size: 12pt; line-height: 1.4; }
+  .side-menu, .site-nav, .overlay, .overlay-actions,
+  .like-btn, .link-btn, .card-actions, .save-toggle { display: none !important; }
+  .site-header { background: #fff; color: #000; padding: 0 0 0.5rem; border-bottom: 2px solid #000; }
+  .logo { font-size: 20pt; }
+  .main-content { padding: 0; }
+  .gallery { display: block; }
+  .card {
+    display: block; margin: 0 0 1rem; border: 1px solid #000; border-radius: 0;
+    box-shadow: none; transform: none !important; break-inside: avoid; background: #fff;
+  }
+  .card-media img { filter: none !important; transform: none !important; max-height: 7cm; width: auto; margin: 0 auto; }
+  .card-desc { color: #000; }
+  .site-footer { background: #fff; color: #000; border-top: 1px solid #000; padding: 0.5rem 0 0; }
+}
+
+/* Accesibilidad: respetar reducción de movimiento */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; }
+  .card:hover, .card:focus-within { transform: none; }
+}
+
+  
+  /* ---------- Acceso de usuarios (esquina superior derecha) ---------- */
+  .site-header { position: relative; }
+  .user-nav { position: absolute; top: 1rem; right: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+  .user-link { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+    background: rgb(255 255 255 / 0.15); color: #fff; transition: background 0.2s ease, transform 0.25s var(--ease-card); }
+  .user-link[hidden], .user-greeting[hidden], .logout-btn[hidden] { display: none; }
+  .user-link svg { fill: currentColor; }
+  .user-link:hover { background: var(--limon); color: var(--tinta); transform: scale(1.08); }
+  .user-greeting { display: none; margin: 0; font-size: 0.9rem; }
+  .logout-btn { height: 40px; padding: 0 1rem; border: 0; border-radius: 999px; font: inherit; font-weight: 700;
+    background: #fff; color: var(--mar); cursor: pointer; transition: background 0.2s ease; }
+  .logout-btn:hover { background: var(--limon); color: var(--tinta); }
+  @media (width >= 600px) { .user-greeting { display: block; } }
+  @media (width > 800px) { .user-nav { right: 2rem; } }
+  @media print { .user-nav { display: none; } }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <h1 class="logo">MurciaGram</h1>
+    <nav class="user-nav" aria-label="Cuenta de usuario">
+      <a id="user-link" class="user-link" href="login.html" aria-label="Iniciar sesión o registrarse"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 12a4.500 4.500 0 1 0 0-9 4.500 4.500 0 0 0 0 9zm0 2c-4.400 0-8 2.200-8 5v2h16v-2c0-2.800-3.600-5-8-5z"/></svg></a>
+      <p id="user-greeting" class="user-greeting" hidden></p>
+      <button id="logout-btn" class="logout-btn" type="button" hidden>Salir</button>
+    </nav>
+    <p class="tagline">Inspiración visual de la Región de Murcia</p>
+    <nav class="site-nav" aria-label="Navegación principal">
+      <ul>
+        <li><a href="#lorca">Historia</a></li>
+        <li><a href="#mula">Naturaleza</a></li>
+        <li><a href="#cartagena">Mar y puerto</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <aside class="side-menu" aria-label="Menú lateral de municipios">
+    <h2 class="side-title">Municipios</h2>
+    <nav aria-label="Ir a un municipio">
+      <ul>
+        <li><a href="#lorca">Lorca</a></li>
+        <li><a href="#murcia">Murcia capital</a></li>
+        <li><a href="#cartagena">Cartagena</a></li>
+        <li><a href="#san-javier">San Javier</a></li>
+        <li><a href="#caravaca">Caravaca de la Cruz</a></li>
+        <li><a href="#aguilas">Águilas</a></li>
+        <li><a href="#cieza">Cieza</a></li>
+        <li><a href="#mula">Mula</a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <main class="main-content">
+    <h2 class="visually-hidden">Galería de municipios</h2>
+    <section class="gallery" aria-label="Galería de municipios">
+      <article class="card" id="lorca" data-municipio="lorca" data-likes="0">
+        <figure class="card-media">
+          <picture>
+            <!-- Móvil: recurso ligero (400px). Escritorio: resolución nativa (1000px) -->
+            <source media="(width <= 600px)" srcset="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MDAiIGhlaWdodD0iNTAwIiB2aWV3Qm94PSIwIDAgNDAwIDUwMCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRjI4QzVCIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRkJEMzhEIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI1MDAiIGZpbGw9InVybCgjZykiLz48Y2lyY2xlIGN4PSIzMjAiIGN5PSI5MCIgcj0iMzQiIGZpbGw9IiNGRkYyQjgiLz48cGF0aCBkPSJNMCAzNjAgUTEyMCAyODAgMjMwIDMyMCBUNDAwIDMwMCBWNTAwIEgwWiIgZmlsbD0iIzdBM0IyRSIvPjxnIGZpbGw9IiM0QTFGMUEiPjxyZWN0IHg9IjEzMCIgeT0iMjMwIiB3aWR0aD0iMTQwIiBoZWlnaHQ9IjkwIi8+PHJlY3QgeD0iMTEwIiB5PSIyMDAiIHdpZHRoPSI0MCIgaGVpZ2h0PSIxMjAiLz48cmVjdCB4PSIyNTAiIHk9IjE5MCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjEzMCIvPjxyZWN0IHg9IjExMCIgeT0iMTg1IiB3aWR0aD0iMTAiIGhlaWdodD0iMTYiLz48cmVjdCB4PSIxMjYiIHk9IjE4NSIgd2lkdGg9IjEwIiBoZWlnaHQ9IjE2Ii8+PHJlY3QgeD0iMTQyIiB5PSIxODUiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxNiIvPjxyZWN0IHg9IjI1MCIgeT0iMTc1IiB3aWR0aD0iMTAiIGhlaWdodD0iMTYiLz48cmVjdCB4PSIyNjYiIHk9IjE3NSIgd2lkdGg9IjEwIiBoZWlnaHQ9IjE2Ii8+PHJlY3QgeD0iMjgyIiB5PSIxNzUiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxNiIvPjxyZWN0IHg9IjE0MCIgeT0iMjE4IiB3aWR0aD0iMTAiIGhlaWdodD0iMTIiLz48cmVjdCB4PSIxNjQiIHk9IjIxOCIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEyIi8+PHJlY3QgeD0iMTg4IiB5PSIyMTgiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxMiIvPjxyZWN0IHg9IjIxMiIgeT0iMjE4IiB3aWR0aD0iMTAiIGhlaWdodD0iMTIiLz48cmVjdCB4PSIyMzYiIHk9IjIxOCIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEyIi8+PC9nPjxyZWN0IHg9IjE4OCIgeT0iMjcwIiB3aWR0aD0iMjQiIGhlaWdodD0iNTAiIHJ4PSIxMiIgZmlsbD0iI0ZCRTlDNiIvPjwvc3ZnPg==" width="400" height="500">
+            <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAwIiBoZWlnaHQ9IjEyNTAiIHZpZXdCb3g9IjAgMCA0MDAgNTAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNGMjhDNUIiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNGQkQzOEQiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjUwMCIgZmlsbD0idXJsKCNnKSIvPjxjaXJjbGUgY3g9IjIwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMjAiIGN5PSI2MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIyMCIgY3k9IjEwMCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIyMCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIyMCIgY3k9IjE4MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSI2MCIgY3k9IjIwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iNjAiIGN5PSIxMDAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iNjAiIGN5PSIxNDAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iNjAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTAwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTAwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTAwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjEwMCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIxMDAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTQwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTQwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTQwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjE0MCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIxNDAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTgwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTgwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTgwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjE4MCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIxODAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMjIwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMjIwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMjIwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjIyMCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIyMjAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMjYwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMjYwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMjYwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjI2MCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIyNjAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzAwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzAwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzAwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjMwMCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIzMDAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzQwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzQwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzQwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjM0MCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIzNDAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzgwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzgwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzgwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjM4MCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIzODAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzIwIiBjeT0iOTAiIHI9IjM0IiBmaWxsPSIjRkZGMkI4Ii8+PHBhdGggZD0iTTAgMzYwIFExMjAgMjgwIDIzMCAzMjAgVDQwMCAzMDAgVjUwMCBIMFoiIGZpbGw9IiM3QTNCMkUiLz48ZyBmaWxsPSIjNEExRjFBIj48cmVjdCB4PSIxMzAiIHk9IjIzMCIgd2lkdGg9IjE0MCIgaGVpZ2h0PSI5MCIvPjxyZWN0IHg9IjExMCIgeT0iMjAwIiB3aWR0aD0iNDAiIGhlaWdodD0iMTIwIi8+PHJlY3QgeD0iMjUwIiB5PSIxOTAiIHdpZHRoPSI0MCIgaGVpZ2h0PSIxMzAiLz48cmVjdCB4PSIxMTAiIHk9IjE4NSIgd2lkdGg9IjEwIiBoZWlnaHQ9IjE2Ii8+PHJlY3QgeD0iMTI2IiB5PSIxODUiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxNiIvPjxyZWN0IHg9IjE0MiIgeT0iMTg1IiB3aWR0aD0iMTAiIGhlaWdodD0iMTYiLz48cmVjdCB4PSIyNTAiIHk9IjE3NSIgd2lkdGg9IjEwIiBoZWlnaHQ9IjE2Ii8+PHJlY3QgeD0iMjY2IiB5PSIxNzUiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxNiIvPjxyZWN0IHg9IjI4MiIgeT0iMTc1IiB3aWR0aD0iMTAiIGhlaWdodD0iMTYiLz48cmVjdCB4PSIxNDAiIHk9IjIxOCIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEyIi8+PHJlY3QgeD0iMTY0IiB5PSIyMTgiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxMiIvPjxyZWN0IHg9IjE4OCIgeT0iMjE4IiB3aWR0aD0iMTAiIGhlaWdodD0iMTIiLz48cmVjdCB4PSIyMTIiIHk9IjIxOCIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEyIi8+PHJlY3QgeD0iMjM2IiB5PSIyMTgiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxMiIvPjwvZz48cmVjdCB4PSIxODgiIHk9IjI3MCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjUwIiByeD0iMTIiIGZpbGw9IiNGQkU5QzYiLz48L3N2Zz4=" width="1000" height="1250" loading="lazy" alt="Ilustración de Lorca, Región de Murcia">
+          </picture>
+          <figcaption class="overlay">
+            <p class="overlay-text">Ciudad barroca coronada por el Castillo de Lorca, la Fortaleza del Sol. Famosa por su Semana Santa y sus bordados.</p>
+            <menu class="overlay-actions">
+              <li><button type="button" class="like-btn" aria-pressed="false" aria-label="Marcar Me gusta en Lorca" data-like="lorca">
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path class="heart" d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2 0 3.8 1.1 5.3 3 1.5-1.9 3.3-3 5.3-3 3.7 0 5.8 3.8 4.3 7.2C19.500 16.400 12 21 12 21z"/></svg>
+              </button></li>
+              <li><a class="link-btn" href="https://www.lorca.es" target="_blank" rel="noopener noreferrer" aria-label="Web oficial del municipio de Lorca (se abre en pestaña nueva)">
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M14 3h7v7h-2V6.400l-9.300 9.300-1.400-1.400L17.600 5H14V3zM5 5h6v2H7v10h10v-4h2v6H5V5z"/></svg>
+              </a></li>
+            </menu>
+          </figcaption>
+        </figure>
+        <header class="card-body">
+          <h2 class="card-title">Lorca</h2>
+          <p class="card-desc">Ciudad barroca coronada por el Castillo de Lorca, la Fortaleza del Sol.</p>
+        </header>
+        <footer class="card-actions">
+          <input type="checkbox" id="guardar-lorca" class="save-toggle">
+          <label for="guardar-lorca" class="save-btn"><span class="save-off">Guardar en mi ruta</span><span class="save-on">Guardado en mi ruta</span></label>
+        </footer>
+      </article>
+      <article class="card" id="murcia" data-municipio="murcia" data-likes="0">
+        <figure class="card-media">
+          <picture>
+            <!-- Móvil: recurso ligero (400px). Escritorio: resolución nativa (1000px) -->
+            <source media="(width <= 600px)" srcset="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MDAiIGhlaWdodD0iNTAwIiB2aWV3Qm94PSIwIDAgNDAwIDUwMCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjN0ZCNUQ2Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRTNGMUY3Ii8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI1MDAiIGZpbGw9InVybCgjZykiLz48Y2lyY2xlIGN4PSIzMjAiIGN5PSI5MCIgcj0iMzQiIGZpbGw9IiNGRkY0QzIiLz48cmVjdCB4PSIwIiB5PSI0MDAiIHdpZHRoPSI0MDAiIGhlaWdodD0iMTAwIiBmaWxsPSIjMkY2QjRGIi8+PGcgZmlsbD0iIzdDMkQyRCI+PHJlY3QgeD0iMTYwIiB5PSIxNTAiIHdpZHRoPSI4MCIgaGVpZ2h0PSIyNTAiLz48cmVjdCB4PSIxNzAiIHk9IjExMCIgd2lkdGg9IjYwIiBoZWlnaHQ9IjQwIi8+PHBhdGggZD0iTTE3NSAxMTAgTDIwMCA0MCBMMjI1IDExMFoiLz48cmVjdCB4PSI2MCIgeT0iMzAwIiB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIvPjxyZWN0IHg9IjI0MCIgeT0iMzAwIiB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIvPjwvZz48ZyBmaWxsPSIjRjZFN0MxIj48cmVjdCB4PSIxODgiIHk9IjE4MCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjUwIiByeD0iMTIiLz48cmVjdCB4PSIxODgiIHk9IjI2MCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjUwIiByeD0iMTIiLz48cmVjdCB4PSI3OCIgeT0iMzMwIiB3aWR0aD0iMTYiIGhlaWdodD0iNDAiIHJ4PSI4Ii8+PHJlY3QgeD0iMTE4IiB5PSIzMzAiIHdpZHRoPSIxNiIgaGVpZ2h0PSI0MCIgcng9IjgiLz48cmVjdCB4PSIyNjYiIHk9IjMzMCIgd2lkdGg9IjE2IiBoZWlnaHQ9IjQwIiByeD0iOCIvPjxyZWN0IHg9IjMwNiIgeT0iMzMwIiB3aWR0aD0iMTYiIGhlaWdodD0iNDAiIHJ4PSI4Ii8+PC9nPjwvc3ZnPg==" width="400" height="500">
+            <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAwIiBoZWlnaHQ9IjEyNTAiIHZpZXdCb3g9IjAgMCA0MDAgNTAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM3RkI1RDYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNFM0YxRjciLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjUwMCIgZmlsbD0idXJsKCNnKSIvPjxjaXJjbGUgY3g9IjIwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMjAiIGN5PSI2MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIyMCIgY3k9IjEwMCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIyMCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIyMCIgY3k9IjE4MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSI2MCIgY3k9IjIwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iNjAiIGN5PSIxMDAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iNjAiIGN5PSIxNDAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iNjAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTAwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTAwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTAwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjEwMCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIxMDAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTQwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTQwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTQwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjE0MCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIxNDAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTgwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTgwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTgwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjE4MCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIxODAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMjIwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMjIwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMjIwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjIyMCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIyMjAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMjYwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMjYwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMjYwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjI2MCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIyNjAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzAwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzAwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzAwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjMwMCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIzMDAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzQwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzQwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzQwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjM0MCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIzNDAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzgwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzgwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzgwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjM4MCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIzODAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzIwIiBjeT0iOTAiIHI9IjM0IiBmaWxsPSIjRkZGNEMyIi8+PHJlY3QgeD0iMCIgeT0iNDAwIiB3aWR0aD0iNDAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iIzJGNkI0RiIvPjxnIGZpbGw9IiM3QzJEMkQiPjxyZWN0IHg9IjE2MCIgeT0iMTUwIiB3aWR0aD0iODAiIGhlaWdodD0iMjUwIi8+PHJlY3QgeD0iMTcwIiB5PSIxMTAiIHdpZHRoPSI2MCIgaGVpZ2h0PSI0MCIvPjxwYXRoIGQ9Ik0xNzUgMTEwIEwyMDAgNDAgTDIyNSAxMTBaIi8+PHJlY3QgeD0iNjAiIHk9IjMwMCIgd2lkdGg9IjEwMCIgaGVpZ2h0PSIxMDAiLz48cmVjdCB4PSIyNDAiIHk9IjMwMCIgd2lkdGg9IjEwMCIgaGVpZ2h0PSIxMDAiLz48L2c+PGcgZmlsbD0iI0Y2RTdDMSI+PHJlY3QgeD0iMTg4IiB5PSIxODAiIHdpZHRoPSIyNCIgaGVpZ2h0PSI1MCIgcng9IjEyIi8+PHJlY3QgeD0iMTg4IiB5PSIyNjAiIHdpZHRoPSIyNCIgaGVpZ2h0PSI1MCIgcng9IjEyIi8+PHJlY3QgeD0iNzgiIHk9IjMzMCIgd2lkdGg9IjE2IiBoZWlnaHQ9IjQwIiByeD0iOCIvPjxyZWN0IHg9IjExOCIgeT0iMzMwIiB3aWR0aD0iMTYiIGhlaWdodD0iNDAiIHJ4PSI4Ii8+PHJlY3QgeD0iMjY2IiB5PSIzMzAiIHdpZHRoPSIxNiIgaGVpZ2h0PSI0MCIgcng9IjgiLz48cmVjdCB4PSIzMDYiIHk9IjMzMCIgd2lkdGg9IjE2IiBoZWlnaHQ9IjQwIiByeD0iOCIvPjwvZz48L3N2Zz4=" width="1000" height="1250" loading="lazy" alt="Ilustración de Murcia capital, Región de Murcia">
+          </picture>
+          <figcaption class="overlay">
+            <p class="overlay-text">La catedral y su torre barroca dominan una ciudad rodeada de huerta. Aquí manda el Segura y la tapa.</p>
+            <menu class="overlay-actions">
+              <li><button type="button" class="like-btn" aria-pressed="false" aria-label="Marcar Me gusta en Murcia capital" data-like="murcia">
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path class="heart" d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2 0 3.8 1.1 5.3 3 1.5-1.9 3.3-3 5.3-3 3.7 0 5.8 3.8 4.3 7.2C19.500 16.400 12 21 12 21z"/></svg>
+              </button></li>
+              <li><a class="link-btn" href="https://www.murcia.es" target="_blank" rel="noopener noreferrer" aria-label="Web oficial del municipio de Murcia capital (se abre en pestaña nueva)">
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M14 3h7v7h-2V6.400l-9.300 9.300-1.400-1.400L17.600 5H14V3zM5 5h6v2H7v10h10v-4h2v6H5V5z"/></svg>
+              </a></li>
+            </menu>
+          </figcaption>
+        </figure>
+        <header class="card-body">
+          <h2 class="card-title">Murcia capital</h2>
+          <p class="card-desc">La catedral y su torre barroca dominan una ciudad rodeada de huerta.</p>
+        </header>
+        <footer class="card-actions">
+          <input type="checkbox" id="guardar-murcia" class="save-toggle">
+          <label for="guardar-murcia" class="save-btn"><span class="save-off">Guardar en mi ruta</span><span class="save-on">Guardado en mi ruta</span></label>
+        </footer>
+      </article>
+      <article class="card" id="cartagena" data-municipio="cartagena" data-likes="0">
+        <figure class="card-media">
+          <picture>
+            <!-- Móvil: recurso ligero (400px). Escritorio: resolución nativa (1000px) -->
+            <source media="(width <= 600px)" srcset="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MDAiIGhlaWdodD0iNTAwIiB2aWV3Qm94PSIwIDAgNDAwIDUwMCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMkE1RThDIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjOUNDN0UwIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI1MDAiIGZpbGw9InVybCgjZykiLz48Y2lyY2xlIGN4PSIzMjAiIGN5PSI5MCIgcj0iMzQiIGZpbGw9IiNGRkU5QTgiLz48cmVjdCB4PSIwIiB5PSIzODAiIHdpZHRoPSI0MDAiIGhlaWdodD0iMTIwIiBmaWxsPSIjQjc3OTRCIi8+PHBhdGggZD0iTTUwIDM4MCBBMTUwIDE1MCAwIDAgMSAzNTAgMzgwIiBmaWxsPSJub25lIiBzdHJva2U9IiMxRTJGNDUiIHN0cm9rZS13aWR0aD0iMTQiLz48cGF0aCBkPSJNODAgMzgwIEExMjAgMTIwIDAgMCAxIDMyMCAzODAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFFMkY0NSIgc3Ryb2tlLXdpZHRoPSIxNCIvPjxwYXRoIGQ9Ik0xMTAgMzgwIEE5MCA5MCAwIDAgMSAyOTAgMzgwIiBmaWxsPSJub25lIiBzdHJva2U9IiMxRTJGNDUiIHN0cm9rZS13aWR0aD0iMTQiLz48cGF0aCBkPSJNMTQwIDM4MCBBNjAgNjAgMCAwIDEgMjYwIDM4MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMUUyRjQ1IiBzdHJva2Utd2lkdGg9IjE0Ii8+PHJlY3QgeD0iNzAiIHk9IjM4MCIgd2lkdGg9IjE0IiBoZWlnaHQ9IjUwIiBmaWxsPSIjMUUyRjQ1Ii8+PHJlY3QgeD0iMTEwIiB5PSIzODAiIHdpZHRoPSIxNCIgaGVpZ2h0PSI1MCIgZmlsbD0iIzFFMkY0NSIvPjxyZWN0IHg9IjE1MCIgeT0iMzgwIiB3aWR0aD0iMTQiIGhlaWdodD0iNTAiIGZpbGw9IiMxRTJGNDUiLz48cmVjdCB4PSIxOTAiIHk9IjM4MCIgd2lkdGg9IjE0IiBoZWlnaHQ9IjUwIiBmaWxsPSIjMUUyRjQ1Ii8+PHJlY3QgeD0iMjMwIiB5PSIzODAiIHdpZHRoPSIxNCIgaGVpZ2h0PSI1MCIgZmlsbD0iIzFFMkY0NSIvPjxyZWN0IHg9IjI3MCIgeT0iMzgwIiB3aWR0aD0iMTQiIGhlaWdodD0iNTAiIGZpbGw9IiMxRTJGNDUiLz48cmVjdCB4PSIzMTAiIHk9IjM4MCIgd2lkdGg9IjE0IiBoZWlnaHQ9IjUwIiBmaWxsPSIjMUUyRjQ1Ii8+PHBhdGggZD0iTTAgNDQwIFE1MCA0MjUgMTAwIDQ0MCBUMjAwIDQ0MCBUMzAwIDQ0MCBUNDAwIDQ0MCBWNTAwIEgwWiIgZmlsbD0iI0U2RjFGNyIgb3BhY2l0eT0iLjYiLz48L3N2Zz4=" width="400" height="500">
+            <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAwIiBoZWlnaHQ9IjEyNTAiIHZpZXdCb3g9IjAgMCA0MDAgNTAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMyQTVFOEMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM5Q0M3RTAiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjUwMCIgZmlsbD0idXJsKCNnKSIvPjxjaXJjbGUgY3g9IjIwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMjAiIGN5PSI2MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIyMCIgY3k9IjEwMCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIyMCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIyMCIgY3k9IjE4MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSI2MCIgY3k9IjIwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iNjAiIGN5PSIxMDAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iNjAiIGN5PSIxNDAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iNjAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTAwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTAwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTAwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjEwMCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIxMDAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTQwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTQwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTQwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjE0MCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIxNDAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTgwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTgwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTgwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjE4MCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIxODAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMjIwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMjIwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMjIwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjIyMCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIyMjAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMjYwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMjYwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMjYwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjI2MCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIyNjAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzAwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzAwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzAwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjMwMCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIzMDAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzQwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzQwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzQwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjM0MCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIzNDAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzgwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzgwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzgwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjM4MCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIzODAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzIwIiBjeT0iOTAiIHI9IjM0IiBmaWxsPSIjRkZFOUE4Ii8+PHJlY3QgeD0iMCIgeT0iMzgwIiB3aWR0aD0iNDAwIiBoZWlnaHQ9IjEyMCIgZmlsbD0iI0I3Nzk0QiIvPjxwYXRoIGQ9Ik01MCAzODAgQTE1MCAxNTAgMCAwIDEgMzUwIDM4MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMUUyRjQ1IiBzdHJva2Utd2lkdGg9IjE0Ii8+PHBhdGggZD0iTTgwIDM4MCBBMTIwIDEyMCAwIDAgMSAzMjAgMzgwIiBmaWxsPSJub25lIiBzdHJva2U9IiMxRTJGNDUiIHN0cm9rZS13aWR0aD0iMTQiLz48cGF0aCBkPSJNMTEwIDM4MCBBOTAgOTAgMCAwIDEgMjkwIDM4MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMUUyRjQ1IiBzdHJva2Utd2lkdGg9IjE0Ii8+PHBhdGggZD0iTTE0MCAzODAgQTYwIDYwIDAgMCAxIDI2MCAzODAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFFMkY0NSIgc3Ryb2tlLXdpZHRoPSIxNCIvPjxyZWN0IHg9IjcwIiB5PSIzODAiIHdpZHRoPSIxNCIgaGVpZ2h0PSI1MCIgZmlsbD0iIzFFMkY0NSIvPjxyZWN0IHg9IjExMCIgeT0iMzgwIiB3aWR0aD0iMTQiIGhlaWdodD0iNTAiIGZpbGw9IiMxRTJGNDUiLz48cmVjdCB4PSIxNTAiIHk9IjM4MCIgd2lkdGg9IjE0IiBoZWlnaHQ9IjUwIiBmaWxsPSIjMUUyRjQ1Ii8+PHJlY3QgeD0iMTkwIiB5PSIzODAiIHdpZHRoPSIxNCIgaGVpZ2h0PSI1MCIgZmlsbD0iIzFFMkY0NSIvPjxyZWN0IHg9IjIzMCIgeT0iMzgwIiB3aWR0aD0iMTQiIGhlaWdodD0iNTAiIGZpbGw9IiMxRTJGNDUiLz48cmVjdCB4PSIyNzAiIHk9IjM4MCIgd2lkdGg9IjE0IiBoZWlnaHQ9IjUwIiBmaWxsPSIjMUUyRjQ1Ii8+PHJlY3QgeD0iMzEwIiB5PSIzODAiIHdpZHRoPSIxNCIgaGVpZ2h0PSI1MCIgZmlsbD0iIzFFMkY0NSIvPjxwYXRoIGQ9Ik0wIDQ0MCBRNTAgNDI1IDEwMCA0NDAgVDIwMCA0NDAgVDMwMCA0NDAgVDQwMCA0NDAgVjUwMCBIMFoiIGZpbGw9IiNFNkYxRjciIG9wYWNpdHk9Ii42Ii8+PC9zdmc+" width="1000" height="1250" loading="lazy" alt="Ilustración de Cartagena, Región de Murcia">
+          </picture>
+          <figcaption class="overlay">
+            <p class="overlay-text">Puerto de dos mil años de historia: Teatro Romano, Arsenal y el submarino Peral frente al Mediterráneo.</p>
+            <menu class="overlay-actions">
+              <li><button type="button" class="like-btn" aria-pressed="false" aria-label="Marcar Me gusta en Cartagena" data-like="cartagena">
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path class="heart" d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2 0 3.8 1.1 5.3 3 1.5-1.9 3.3-3 5.3-3 3.7 0 5.8 3.8 4.3 7.2C19.500 16.400 12 21 12 21z"/></svg>
+              </button></li>
+              <li><a class="link-btn" href="https://www.cartagena.es" target="_blank" rel="noopener noreferrer" aria-label="Web oficial del municipio de Cartagena (se abre en pestaña nueva)">
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M14 3h7v7h-2V6.400l-9.300 9.300-1.400-1.400L17.600 5H14V3zM5 5h6v2H7v10h10v-4h2v6H5V5z"/></svg>
+              </a></li>
+            </menu>
+          </figcaption>
+        </figure>
+        <header class="card-body">
+          <h2 class="card-title">Cartagena</h2>
+          <p class="card-desc">Puerto de dos mil años de historia: Teatro Romano, Arsenal y el submarino Peral frente al Mediterráneo.</p>
+        </header>
+        <footer class="card-actions">
+          <input type="checkbox" id="guardar-cartagena" class="save-toggle">
+          <label for="guardar-cartagena" class="save-btn"><span class="save-off">Guardar en mi ruta</span><span class="save-on">Guardado en mi ruta</span></label>
+        </footer>
+      </article>
+      <article class="card" id="san-javier" data-municipio="san-javier" data-likes="0">
+        <figure class="card-media">
+          <picture>
+            <!-- Móvil: recurso ligero (400px). Escritorio: resolución nativa (1000px) -->
+            <source media="(width <= 600px)" srcset="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MDAiIGhlaWdodD0iNTAwIiB2aWV3Qm94PSIwIDAgNDAwIDUwMCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMzhBM0M3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjQzhFQUYyIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI1MDAiIGZpbGw9InVybCgjZykiLz48Y2lyY2xlIGN4PSIzMjAiIGN5PSI5MCIgcj0iMzQiIGZpbGw9IiNGRkUyN0EiLz48cmVjdCB4PSIwIiB5PSIzMzAiIHdpZHRoPSI0MDAiIGhlaWdodD0iMTcwIiBmaWxsPSIjMEY1QzdBIi8+PHBhdGggZD0iTTAgMzU1IFE1MCAzNDEgMTAwIDM1NSBUMjAwIDM1NSBUMzAwIDM1NSBUNDAwIDM1NSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjUiIG9wYWNpdHk9Ii44Ii8+PHBhdGggZD0iTTAgMzk1IFE1MCAzODEgMTAwIDM5NSBUMjAwIDM5NSBUMzAwIDM5NSBUNDAwIDM5NSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjUiIG9wYWNpdHk9Ii44Ii8+PHBhdGggZD0iTTAgNDM1IFE1MCA0MjEgMTAwIDQzNSBUMjAwIDQzNSBUMzAwIDQzNSBUNDAwIDQzNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjUiIG9wYWNpdHk9Ii44Ii8+PHBhdGggZD0iTTIwNSAxOTAgVjMyMCBIMjkwWiIgZmlsbD0iI0ZGRkZGRiIvPjxwYXRoIGQ9Ik0xOTUgMjE1IFYzMjAgSDE0MFoiIGZpbGw9IiMxNjM4NEEiLz48cGF0aCBkPSJNMTMwIDMzMCBIMzAwIEwyNzUgMzYwIEgxNTVaIiBmaWxsPSIjMTYzODRBIi8+PC9zdmc+" width="400" height="500">
+            <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAwIiBoZWlnaHQ9IjEyNTAiIHZpZXdCb3g9IjAgMCA0MDAgNTAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMzOEEzQzciLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNDOEVBRjIiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjUwMCIgZmlsbD0idXJsKCNnKSIvPjxjaXJjbGUgY3g9IjIwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMjAiIGN5PSI2MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIyMCIgY3k9IjEwMCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIyMCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIyMCIgY3k9IjE4MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSI2MCIgY3k9IjIwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iNjAiIGN5PSIxMDAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iNjAiIGN5PSIxNDAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iNjAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTAwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTAwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTAwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjEwMCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIxMDAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTQwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTQwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTQwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjE0MCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIxNDAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTgwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTgwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTgwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjE4MCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIxODAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMjIwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMjIwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMjIwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjIyMCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIyMjAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMjYwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMjYwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMjYwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjI2MCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIyNjAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzAwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzAwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzAwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjMwMCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIzMDAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzQwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzQwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzQwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjM0MCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIzNDAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzgwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzgwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzgwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjM4MCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIzODAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzIwIiBjeT0iOTAiIHI9IjM0IiBmaWxsPSIjRkZFMjdBIi8+PHJlY3QgeD0iMCIgeT0iMzMwIiB3aWR0aD0iNDAwIiBoZWlnaHQ9IjE3MCIgZmlsbD0iIzBGNUM3QSIvPjxwYXRoIGQ9Ik0wIDM1NSBRNTAgMzQxIDEwMCAzNTUgVDIwMCAzNTUgVDMwMCAzNTUgVDQwMCAzNTUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGRkZGRiIgc3Ryb2tlLXdpZHRoPSI1IiBvcGFjaXR5PSIuOCIvPjxwYXRoIGQ9Ik0wIDM5NSBRNTAgMzgxIDEwMCAzOTUgVDIwMCAzOTUgVDMwMCAzOTUgVDQwMCAzOTUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGRkZGRiIgc3Ryb2tlLXdpZHRoPSI1IiBvcGFjaXR5PSIuOCIvPjxwYXRoIGQ9Ik0wIDQzNSBRNTAgNDIxIDEwMCA0MzUgVDIwMCA0MzUgVDMwMCA0MzUgVDQwMCA0MzUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGRkZGRiIgc3Ryb2tlLXdpZHRoPSI1IiBvcGFjaXR5PSIuOCIvPjxwYXRoIGQ9Ik0yMDUgMTkwIFYzMjAgSDI5MFoiIGZpbGw9IiNGRkZGRkYiLz48cGF0aCBkPSJNMTk1IDIxNSBWMzIwIEgxNDBaIiBmaWxsPSIjMTYzODRBIi8+PHBhdGggZD0iTTEzMCAzMzAgSDMwMCBMMjc1IDM2MCBIMTU1WiIgZmlsbD0iIzE2Mzg0QSIvPjwvc3ZnPg==" width="1000" height="1250" loading="lazy" alt="Ilustración de San Javier, Región de Murcia">
+          </picture>
+          <figcaption class="overlay">
+            <p class="overlay-text">Puerta del Mar Menor: aguas tranquilas y templadas, veleros, paseos marítimos y el Festival de Jazz.</p>
+            <menu class="overlay-actions">
+              <li><button type="button" class="like-btn" aria-pressed="false" aria-label="Marcar Me gusta en San Javier" data-like="san-javier">
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path class="heart" d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2 0 3.8 1.1 5.3 3 1.5-1.9 3.3-3 5.3-3 3.7 0 5.8 3.8 4.3 7.2C19.500 16.400 12 21 12 21z"/></svg>
+              </button></li>
+              <li><a class="link-btn" href="https://www.sanjavier.es" target="_blank" rel="noopener noreferrer" aria-label="Web oficial del municipio de San Javier (se abre en pestaña nueva)">
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M14 3h7v7h-2V6.400l-9.300 9.300-1.400-1.400L17.600 5H14V3zM5 5h6v2H7v10h10v-4h2v6H5V5z"/></svg>
+              </a></li>
+            </menu>
+          </figcaption>
+        </figure>
+        <header class="card-body">
+          <h2 class="card-title">San Javier</h2>
+          <p class="card-desc">Puerta del Mar Menor: aguas tranquilas y templadas, veleros, paseos marítimos y el Festival de Jazz.</p>
+        </header>
+        <footer class="card-actions">
+          <input type="checkbox" id="guardar-san-javier" class="save-toggle">
+          <label for="guardar-san-javier" class="save-btn"><span class="save-off">Guardar en mi ruta</span><span class="save-on">Guardado en mi ruta</span></label>
+        </footer>
+      </article>
+      <article class="card" id="caravaca" data-municipio="caravaca" data-likes="0">
+        <figure class="card-media">
+          <picture>
+            <!-- Móvil: recurso ligero (400px). Escritorio: resolución nativa (1000px) -->
+            <source media="(width <= 600px)" srcset="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MDAiIGhlaWdodD0iNTAwIiB2aWV3Qm94PSIwIDAgNDAwIDUwMCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjOEU3Q0MzIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRjJEN0VFIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI1MDAiIGZpbGw9InVybCgjZykiLz48Y2lyY2xlIGN4PSIzMjAiIGN5PSI5MCIgcj0iMzQiIGZpbGw9IiNGRkYzQjAiLz48cGF0aCBkPSJNMCAzODAgUTEwMCAzMDAgMjIwIDM0MCBUNDAwIDMyMCBWNTAwIEgwWiIgZmlsbD0iIzNFNkI0QSIvPjxnIGZpbGw9IiMzQTJDNUEiPjxyZWN0IHg9IjE5MiIgeT0iMTEwIiB3aWR0aD0iMTYiIGhlaWdodD0iMjMwIi8+PHJlY3QgeD0iMTY0IiB5PSIxNTAiIHdpZHRoPSI3MiIgaGVpZ2h0PSIxNCIvPjxyZWN0IHg9IjE3NiIgeT0iMTkwIiB3aWR0aD0iNDgiIGhlaWdodD0iMTIiLz48L2c+PHJlY3QgeD0iMTUwIiB5PSIzMzAiIHdpZHRoPSIxMDAiIGhlaWdodD0iNDAiIGZpbGw9IiMzQTJDNUEiLz48cmVjdCB4PSIxOTAiIHk9IjM0NSIgd2lkdGg9IjIwIiBoZWlnaHQ9IjI1IiBmaWxsPSIjRkJGM0UwIi8+PC9zdmc+" width="400" height="500">
+            <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAwIiBoZWlnaHQ9IjEyNTAiIHZpZXdCb3g9IjAgMCA0MDAgNTAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM4RTdDQzMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNGMkQ3RUUiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjUwMCIgZmlsbD0idXJsKCNnKSIvPjxjaXJjbGUgY3g9IjIwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMjAiIGN5PSI2MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIyMCIgY3k9IjEwMCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIyMCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIyMCIgY3k9IjE4MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSI2MCIgY3k9IjIwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iNjAiIGN5PSIxMDAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iNjAiIGN5PSIxNDAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iNjAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTAwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTAwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTAwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjEwMCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIxMDAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTQwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTQwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTQwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjE0MCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIxNDAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTgwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTgwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTgwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjE4MCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIxODAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMjIwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMjIwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMjIwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjIyMCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIyMjAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMjYwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMjYwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMjYwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjI2MCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIyNjAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzAwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzAwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzAwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjMwMCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIzMDAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzQwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzQwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzQwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjM0MCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIzNDAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzgwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzgwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzgwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjM4MCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIzODAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzIwIiBjeT0iOTAiIHI9IjM0IiBmaWxsPSIjRkZGM0IwIi8+PHBhdGggZD0iTTAgMzgwIFExMDAgMzAwIDIyMCAzNDAgVDQwMCAzMjAgVjUwMCBIMFoiIGZpbGw9IiMzRTZCNEEiLz48ZyBmaWxsPSIjM0EyQzVBIj48cmVjdCB4PSIxOTIiIHk9IjExMCIgd2lkdGg9IjE2IiBoZWlnaHQ9IjIzMCIvPjxyZWN0IHg9IjE2NCIgeT0iMTUwIiB3aWR0aD0iNzIiIGhlaWdodD0iMTQiLz48cmVjdCB4PSIxNzYiIHk9IjE5MCIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjEyIi8+PC9nPjxyZWN0IHg9IjE1MCIgeT0iMzMwIiB3aWR0aD0iMTAwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjM0EyQzVBIi8+PHJlY3QgeD0iMTkwIiB5PSIzNDUiIHdpZHRoPSIyMCIgaGVpZ2h0PSIyNSIgZmlsbD0iI0ZCRjNFMCIvPjwvc3ZnPg==" width="1000" height="1250" loading="lazy" alt="Ilustración de Caravaca de la Cruz, Región de Murcia">
+          </picture>
+          <figcaption class="overlay">
+            <p class="overlay-text">Ciudad Santa del Año Jubilar. Su Real Alcázar guarda la Vera Cruz y recibe peregrinos de todo el mundo.</p>
+            <menu class="overlay-actions">
+              <li><button type="button" class="like-btn" aria-pressed="false" aria-label="Marcar Me gusta en Caravaca de la Cruz" data-like="caravaca">
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path class="heart" d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2 0 3.8 1.1 5.3 3 1.5-1.9 3.3-3 5.3-3 3.7 0 5.8 3.8 4.3 7.2C19.500 16.400 12 21 12 21z"/></svg>
+              </button></li>
+              <li><a class="link-btn" href="https://www.caravacadelacruz.es" target="_blank" rel="noopener noreferrer" aria-label="Web oficial del municipio de Caravaca de la Cruz (se abre en pestaña nueva)">
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M14 3h7v7h-2V6.400l-9.300 9.300-1.400-1.400L17.600 5H14V3zM5 5h6v2H7v10h10v-4h2v6H5V5z"/></svg>
+              </a></li>
+            </menu>
+          </figcaption>
+        </figure>
+        <header class="card-body">
+          <h2 class="card-title">Caravaca de la Cruz</h2>
+          <p class="card-desc">Ciudad Santa del Año Jubilar.</p>
+        </header>
+        <footer class="card-actions">
+          <input type="checkbox" id="guardar-caravaca" class="save-toggle">
+          <label for="guardar-caravaca" class="save-btn"><span class="save-off">Guardar en mi ruta</span><span class="save-on">Guardado en mi ruta</span></label>
+        </footer>
+      </article>
+      <article class="card" id="aguilas" data-municipio="aguilas" data-likes="0">
+        <figure class="card-media">
+          <picture>
+            <!-- Móvil: recurso ligero (400px). Escritorio: resolución nativa (1000px) -->
+            <source media="(width <= 600px)" srcset="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MDAiIGhlaWdodD0iNTAwIiB2aWV3Qm94PSIwIDAgNDAwIDUwMCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRjI2QjVFIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRkZEM0E1Ii8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI1MDAiIGZpbGw9InVybCgjZykiLz48Y2lyY2xlIGN4PSIzMjAiIGN5PSI5MCIgcj0iMzQiIGZpbGw9IiNGRkYwQTgiLz48cmVjdCB4PSIwIiB5PSIzMzAiIHdpZHRoPSI0MDAiIGhlaWdodD0iMTcwIiBmaWxsPSIjMTQ1QzZFIi8+PHBhdGggZD0iTTAgMzU1IFE1MCAzNDEgMTAwIDM1NSBUMjAwIDM1NSBUMzAwIDM1NSBUNDAwIDM1NSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZFQkQwIiBzdHJva2Utd2lkdGg9IjUiIG9wYWNpdHk9Ii44Ii8+PHBhdGggZD0iTTAgMzk1IFE1MCAzODEgMTAwIDM5NSBUMjAwIDM5NSBUMzAwIDM5NSBUNDAwIDM5NSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZFQkQwIiBzdHJva2Utd2lkdGg9IjUiIG9wYWNpdHk9Ii44Ii8+PHBhdGggZD0iTTAgNDM1IFE1MCA0MjEgMTAwIDQzNSBUMjAwIDQzNSBUMzAwIDQzNSBUNDAwIDQzNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZFQkQwIiBzdHJva2Utd2lkdGg9IjUiIG9wYWNpdHk9Ii44Ii8+PHBhdGggZD0iTTIwNSAxOTAgVjMyMCBIMjkwWiIgZmlsbD0iI0ZGRUJEMCIvPjxwYXRoIGQ9Ik0xOTUgMjE1IFYzMjAgSDE0MFoiIGZpbGw9IiM1QTFGMkIiLz48cGF0aCBkPSJNMTMwIDMzMCBIMzAwIEwyNzUgMzYwIEgxNTVaIiBmaWxsPSIjNUExRjJCIi8+PC9zdmc+" width="400" height="500">
+            <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAwIiBoZWlnaHQ9IjEyNTAiIHZpZXdCb3g9IjAgMCA0MDAgNTAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNGMjZCNUUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNGRkQzQTUiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjUwMCIgZmlsbD0idXJsKCNnKSIvPjxjaXJjbGUgY3g9IjIwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMjAiIGN5PSI2MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIyMCIgY3k9IjEwMCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIyMCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIyMCIgY3k9IjE4MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSI2MCIgY3k9IjIwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iNjAiIGN5PSIxMDAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iNjAiIGN5PSIxNDAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iNjAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTAwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTAwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTAwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjEwMCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIxMDAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTQwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTQwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTQwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjE0MCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIxNDAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTgwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTgwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTgwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjE4MCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIxODAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMjIwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMjIwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMjIwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjIyMCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIyMjAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMjYwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMjYwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMjYwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjI2MCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIyNjAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzAwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzAwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzAwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjMwMCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIzMDAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzQwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzQwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzQwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjM0MCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIzNDAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzgwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzgwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzgwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjM4MCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIzODAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzIwIiBjeT0iOTAiIHI9IjM0IiBmaWxsPSIjRkZGMEE4Ii8+PHJlY3QgeD0iMCIgeT0iMzMwIiB3aWR0aD0iNDAwIiBoZWlnaHQ9IjE3MCIgZmlsbD0iIzE0NUM2RSIvPjxwYXRoIGQ9Ik0wIDM1NSBRNTAgMzQxIDEwMCAzNTUgVDIwMCAzNTUgVDMwMCAzNTUgVDQwMCAzNTUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGRUJEMCIgc3Ryb2tlLXdpZHRoPSI1IiBvcGFjaXR5PSIuOCIvPjxwYXRoIGQ9Ik0wIDM5NSBRNTAgMzgxIDEwMCAzOTUgVDIwMCAzOTUgVDMwMCAzOTUgVDQwMCAzOTUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGRUJEMCIgc3Ryb2tlLXdpZHRoPSI1IiBvcGFjaXR5PSIuOCIvPjxwYXRoIGQ9Ik0wIDQzNSBRNTAgNDIxIDEwMCA0MzUgVDIwMCA0MzUgVDMwMCA0MzUgVDQwMCA0MzUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGRUJEMCIgc3Ryb2tlLXdpZHRoPSI1IiBvcGFjaXR5PSIuOCIvPjxwYXRoIGQ9Ik0yMDUgMTkwIFYzMjAgSDI5MFoiIGZpbGw9IiNGRkVCRDAiLz48cGF0aCBkPSJNMTk1IDIxNSBWMzIwIEgxNDBaIiBmaWxsPSIjNUExRjJCIi8+PHBhdGggZD0iTTEzMCAzMzAgSDMwMCBMMjc1IDM2MCBIMTU1WiIgZmlsbD0iIzVBMUYyQiIvPjwvc3ZnPg==" width="1000" height="1250" loading="lazy" alt="Ilustración de Águilas, Región de Murcia">
+          </picture>
+          <figcaption class="overlay">
+            <p class="overlay-text">Calas turquesas, castillo de San Juan y un Carnaval de interés internacional junto al Mediterráneo.</p>
+            <menu class="overlay-actions">
+              <li><button type="button" class="like-btn" aria-pressed="false" aria-label="Marcar Me gusta en Águilas" data-like="aguilas">
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path class="heart" d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2 0 3.8 1.1 5.3 3 1.5-1.9 3.3-3 5.3-3 3.7 0 5.8 3.8 4.3 7.2C19.500 16.400 12 21 12 21z"/></svg>
+              </button></li>
+              <li><a class="link-btn" href="https://www.aguilas.es" target="_blank" rel="noopener noreferrer" aria-label="Web oficial del municipio de Águilas (se abre en pestaña nueva)">
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M14 3h7v7h-2V6.400l-9.300 9.300-1.400-1.400L17.600 5H14V3zM5 5h6v2H7v10h10v-4h2v6H5V5z"/></svg>
+              </a></li>
+            </menu>
+          </figcaption>
+        </figure>
+        <header class="card-body">
+          <h2 class="card-title">Águilas</h2>
+          <p class="card-desc">Calas turquesas, castillo de San Juan y un Carnaval de interés internacional junto al Mediterráneo.</p>
+        </header>
+        <footer class="card-actions">
+          <input type="checkbox" id="guardar-aguilas" class="save-toggle">
+          <label for="guardar-aguilas" class="save-btn"><span class="save-off">Guardar en mi ruta</span><span class="save-on">Guardado en mi ruta</span></label>
+        </footer>
+      </article>
+      <article class="card" id="cieza" data-municipio="cieza" data-likes="0">
+        <figure class="card-media">
+          <picture>
+            <!-- Móvil: recurso ligero (400px). Escritorio: resolución nativa (1000px) -->
+            <source media="(width <= 600px)" srcset="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MDAiIGhlaWdodD0iNTAwIiB2aWV3Qm94PSIwIDAgNDAwIDUwMCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRjdCN0M4Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRkRFOUQzIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI1MDAiIGZpbGw9InVybCgjZykiLz48Y2lyY2xlIGN4PSIzMjAiIGN5PSI5MCIgcj0iMzQiIGZpbGw9IiNGRkYwQjUiLz48cmVjdCB4PSIwIiB5PSI0MDAiIHdpZHRoPSI0MDAiIGhlaWdodD0iMTAwIiBmaWxsPSIjM0Q3QTQ2Ii8+PHBhdGggZD0iTTExMCA0MDAgUTEyMiAyODUuMCAxMTQgMTcwIiBzdHJva2U9IiM1QzNBMjEiIHN0cm9rZS13aWR0aD0iMTAiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xMTQgMTcwIFE4NC4wIDE2MCA1NCAxOTAiIHN0cm9rZT0iIzJGNkIyRiIgc3Ryb2tlLXdpZHRoPSI3IiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMTE0IDE3MCBRMTQ0LjAgMTYwIDE3NCAxOTAiIHN0cm9rZT0iIzJGNkIyRiIgc3Ryb2tlLXdpZHRoPSI3IiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMTE0IDE3MCBROTEuNSAxMTUgNjkgMTQ1IiBzdHJva2U9IiMyRjZCMkYiIHN0cm9rZS13aWR0aD0iNyIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTExNCAxNzAgUTEzNi41IDExNSAxNTkgMTQ1IiBzdHJva2U9IiMyRjZCMkYiIHN0cm9rZS13aWR0aD0iNyIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTExNCAxNzAgUTExNC4wIDk1IDExNCAxMjUiIHN0cm9rZT0iIzJGNkIyRiIgc3Ryb2tlLXdpZHRoPSI3IiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMjMwIDQwMCBRMjQyIDI2MC4wIDIzNCAxMjAiIHN0cm9rZT0iIzVDM0EyMSIgc3Ryb2tlLXdpZHRoPSIxMCIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTIzNCAxMjAgUTIwNC4wIDExMCAxNzQgMTQwIiBzdHJva2U9IiMyRjZCMkYiIHN0cm9rZS13aWR0aD0iNyIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTIzNCAxMjAgUTI2NC4wIDExMCAyOTQgMTQwIiBzdHJva2U9IiMyRjZCMkYiIHN0cm9rZS13aWR0aD0iNyIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTIzNCAxMjAgUTIxMS41IDY1IDE4OSA5NSIgc3Ryb2tlPSIjMkY2QjJGIiBzdHJva2Utd2lkdGg9IjciIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0yMzQgMTIwIFEyNTYuNSA2NSAyNzkgOTUiIHN0cm9rZT0iIzJGNkIyRiIgc3Ryb2tlLXdpZHRoPSI3IiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMjM0IDEyMCBRMjM0LjAgNDUgMjM0IDc1IiBzdHJva2U9IiMyRjZCMkYiIHN0cm9rZS13aWR0aD0iNyIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTMyMCA0MDAgUTMzMiAzMDAuMCAzMjQgMjAwIiBzdHJva2U9IiM1QzNBMjEiIHN0cm9rZS13aWR0aD0iMTAiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0zMjQgMjAwIFEyOTQuMCAxOTAgMjY0IDIyMCIgc3Ryb2tlPSIjMkY2QjJGIiBzdHJva2Utd2lkdGg9IjciIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0zMjQgMjAwIFEzNTQuMCAxOTAgMzg0IDIyMCIgc3Ryb2tlPSIjMkY2QjJGIiBzdHJva2Utd2lkdGg9IjciIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0zMjQgMjAwIFEzMDEuNSAxNDUgMjc5IDE3NSIgc3Ryb2tlPSIjMkY2QjJGIiBzdHJva2Utd2lkdGg9IjciIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0zMjQgMjAwIFEzNDYuNSAxNDUgMzY5IDE3NSIgc3Ryb2tlPSIjMkY2QjJGIiBzdHJva2Utd2lkdGg9IjciIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0zMjQgMjAwIFEzMjQuMCAxMjUgMzI0IDE1NSIgc3Ryb2tlPSIjMkY2QjJGIiBzdHJva2Utd2lkdGg9IjciIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==" width="400" height="500">
+            <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAwIiBoZWlnaHQ9IjEyNTAiIHZpZXdCb3g9IjAgMCA0MDAgNTAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNGN0I3QzgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNGREU5RDMiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjUwMCIgZmlsbD0idXJsKCNnKSIvPjxjaXJjbGUgY3g9IjIwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMjAiIGN5PSI2MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIyMCIgY3k9IjEwMCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIyMCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIyMCIgY3k9IjE4MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSI2MCIgY3k9IjIwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iNjAiIGN5PSIxMDAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iNjAiIGN5PSIxNDAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iNjAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTAwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTAwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTAwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjEwMCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIxMDAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTQwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTQwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTQwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjE0MCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIxNDAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTgwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTgwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTgwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjE4MCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIxODAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMjIwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMjIwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMjIwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjIyMCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIyMjAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMjYwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMjYwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMjYwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjI2MCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIyNjAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzAwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzAwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzAwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjMwMCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIzMDAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzQwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzQwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzQwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjM0MCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIzNDAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzgwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzgwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzgwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjM4MCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIzODAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzIwIiBjeT0iOTAiIHI9IjM0IiBmaWxsPSIjRkZGMEI1Ii8+PHJlY3QgeD0iMCIgeT0iNDAwIiB3aWR0aD0iNDAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iIzNEN0E0NiIvPjxwYXRoIGQ9Ik0xMTAgNDAwIFExMjIgMjg1LjAgMTE0IDE3MCIgc3Ryb2tlPSIjNUMzQTIxIiBzdHJva2Utd2lkdGg9IjEwIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMTE0IDE3MCBRODQuMCAxNjAgNTQgMTkwIiBzdHJva2U9IiMyRjZCMkYiIHN0cm9rZS13aWR0aD0iNyIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTExNCAxNzAgUTE0NC4wIDE2MCAxNzQgMTkwIiBzdHJva2U9IiMyRjZCMkYiIHN0cm9rZS13aWR0aD0iNyIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTExNCAxNzAgUTkxLjUgMTE1IDY5IDE0NSIgc3Ryb2tlPSIjMkY2QjJGIiBzdHJva2Utd2lkdGg9IjciIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xMTQgMTcwIFExMzYuNSAxMTUgMTU5IDE0NSIgc3Ryb2tlPSIjMkY2QjJGIiBzdHJva2Utd2lkdGg9IjciIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xMTQgMTcwIFExMTQuMCA5NSAxMTQgMTI1IiBzdHJva2U9IiMyRjZCMkYiIHN0cm9rZS13aWR0aD0iNyIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTIzMCA0MDAgUTI0MiAyNjAuMCAyMzQgMTIwIiBzdHJva2U9IiM1QzNBMjEiIHN0cm9rZS13aWR0aD0iMTAiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0yMzQgMTIwIFEyMDQuMCAxMTAgMTc0IDE0MCIgc3Ryb2tlPSIjMkY2QjJGIiBzdHJva2Utd2lkdGg9IjciIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0yMzQgMTIwIFEyNjQuMCAxMTAgMjk0IDE0MCIgc3Ryb2tlPSIjMkY2QjJGIiBzdHJva2Utd2lkdGg9IjciIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0yMzQgMTIwIFEyMTEuNSA2NSAxODkgOTUiIHN0cm9rZT0iIzJGNkIyRiIgc3Ryb2tlLXdpZHRoPSI3IiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMjM0IDEyMCBRMjU2LjUgNjUgMjc5IDk1IiBzdHJva2U9IiMyRjZCMkYiIHN0cm9rZS13aWR0aD0iNyIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTIzNCAxMjAgUTIzNC4wIDQ1IDIzNCA3NSIgc3Ryb2tlPSIjMkY2QjJGIiBzdHJva2Utd2lkdGg9IjciIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0zMjAgNDAwIFEzMzIgMzAwLjAgMzI0IDIwMCIgc3Ryb2tlPSIjNUMzQTIxIiBzdHJva2Utd2lkdGg9IjEwIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMzI0IDIwMCBRMjk0LjAgMTkwIDI2NCAyMjAiIHN0cm9rZT0iIzJGNkIyRiIgc3Ryb2tlLXdpZHRoPSI3IiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMzI0IDIwMCBRMzU0LjAgMTkwIDM4NCAyMjAiIHN0cm9rZT0iIzJGNkIyRiIgc3Ryb2tlLXdpZHRoPSI3IiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMzI0IDIwMCBRMzAxLjUgMTQ1IDI3OSAxNzUiIHN0cm9rZT0iIzJGNkIyRiIgc3Ryb2tlLXdpZHRoPSI3IiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMzI0IDIwMCBRMzQ2LjUgMTQ1IDM2OSAxNzUiIHN0cm9rZT0iIzJGNkIyRiIgc3Ryb2tlLXdpZHRoPSI3IiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMzI0IDIwMCBRMzI0LjAgMTI1IDMyNCAxNTUiIHN0cm9rZT0iIzJGNkIyRiIgc3Ryb2tlLXdpZHRoPSI3IiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48L3N2Zz4=" width="1000" height="1250" loading="lazy" alt="Ilustración de Cieza, Región de Murcia">
+          </picture>
+          <figcaption class="overlay">
+            <p class="overlay-text">Valle del Ricote cubierto de flor de melocotonero en primavera y hogar de la mítica Siyâsa.</p>
+            <menu class="overlay-actions">
+              <li><button type="button" class="like-btn" aria-pressed="false" aria-label="Marcar Me gusta en Cieza" data-like="cieza">
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path class="heart" d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2 0 3.8 1.1 5.3 3 1.5-1.9 3.3-3 5.3-3 3.7 0 5.8 3.8 4.3 7.2C19.500 16.400 12 21 12 21z"/></svg>
+              </button></li>
+              <li><a class="link-btn" href="https://www.cieza.es" target="_blank" rel="noopener noreferrer" aria-label="Web oficial del municipio de Cieza (se abre en pestaña nueva)">
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M14 3h7v7h-2V6.400l-9.300 9.300-1.400-1.400L17.600 5H14V3zM5 5h6v2H7v10h10v-4h2v6H5V5z"/></svg>
+              </a></li>
+            </menu>
+          </figcaption>
+        </figure>
+        <header class="card-body">
+          <h2 class="card-title">Cieza</h2>
+          <p class="card-desc">Valle del Ricote cubierto de flor de melocotonero en primavera y hogar de la mítica Siyâsa.</p>
+        </header>
+        <footer class="card-actions">
+          <input type="checkbox" id="guardar-cieza" class="save-toggle">
+          <label for="guardar-cieza" class="save-btn"><span class="save-off">Guardar en mi ruta</span><span class="save-on">Guardado en mi ruta</span></label>
+        </footer>
+      </article>
+      <article class="card" id="mula" data-municipio="mula" data-likes="0">
+        <figure class="card-media">
+          <picture>
+            <!-- Móvil: recurso ligero (400px). Escritorio: resolución nativa (1000px) -->
+            <source media="(width <= 600px)" srcset="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MDAiIGhlaWdodD0iNTAwIiB2aWV3Qm94PSIwIDAgNDAwIDUwMCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjNUU3Q0I1Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRDVFMEYyIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI1MDAiIGZpbGw9InVybCgjZykiLz48Y2lyY2xlIGN4PSIzMjAiIGN5PSI5MCIgcj0iMzQiIGZpbGw9IiNGRkY2QzkiLz48cGF0aCBkPSJNMCA0MDAgTDkwIDIzMCBMMTYwIDM0MCBMMjQwIDE5MCBMMzMwIDMzMCBMNDAwIDI3MCBWNTAwIEgwWiIgZmlsbD0iIzJCM0E1RSIvPjxwYXRoIGQ9Ik0wIDQ1MCBMMTEwIDM0MCBMMjEwIDQyMCBMMzEwIDMzMCBMNDAwIDQxMCBWNTAwIEgwWiIgZmlsbD0iIzRBNkIzQSIvPjxwYXRoIGQ9Ik0yNDAgMTkwIEwyMTIgMjQwIEwyMzIgMjMyIEwyNDYgMjUwIEwyNjAgMjMyIEwyNzAgMjQwWiIgZmlsbD0iI0ZGRkZGRiIvPjwvc3ZnPg==" width="400" height="500">
+            <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAwIiBoZWlnaHQ9IjEyNTAiIHZpZXdCb3g9IjAgMCA0MDAgNTAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM1RTdDQjUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNENUUwRjIiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjUwMCIgZmlsbD0idXJsKCNnKSIvPjxjaXJjbGUgY3g9IjIwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMjAiIGN5PSI2MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIyMCIgY3k9IjEwMCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIyMCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIyMCIgY3k9IjE4MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSI2MCIgY3k9IjIwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iNjAiIGN5PSIxMDAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iNjAiIGN5PSIxNDAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iNjAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTAwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTAwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTAwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjEwMCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIxMDAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTQwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTQwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTQwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjE0MCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIxNDAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTgwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTgwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMTgwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjE4MCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIxODAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMjIwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMjIwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMjIwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjIyMCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIyMjAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMjYwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMjYwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMjYwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjI2MCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIyNjAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzAwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzAwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzAwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjMwMCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIzMDAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzQwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzQwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzQwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjM0MCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIzNDAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzgwIiBjeT0iMjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzgwIiBjeT0iNjAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzgwIiBjeT0iMTAwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjM4MCIgY3k9IjE0MCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSIzODAiIGN5PSIxODAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMzIwIiBjeT0iOTAiIHI9IjM0IiBmaWxsPSIjRkZGNkM5Ii8+PHBhdGggZD0iTTAgNDAwIEw5MCAyMzAgTDE2MCAzNDAgTDI0MCAxOTAgTDMzMCAzMzAgTDQwMCAyNzAgVjUwMCBIMFoiIGZpbGw9IiMyQjNBNUUiLz48cGF0aCBkPSJNMCA0NTAgTDExMCAzNDAgTDIxMCA0MjAgTDMxMCAzMzAgTDQwMCA0MTAgVjUwMCBIMFoiIGZpbGw9IiM0QTZCM0EiLz48cGF0aCBkPSJNMjQwIDE5MCBMMjEyIDI0MCBMMjMyIDIzMiBMMjQ2IDI1MCBMMjYwIDIzMiBMMjcwIDI0MFoiIGZpbGw9IiNGRkZGRkYiLz48L3N2Zz4=" width="1000" height="1250" loading="lazy" alt="Ilustración de Mula, Región de Murcia">
+          </picture>
+          <figcaption class="overlay">
+            <p class="overlay-text">Sierra Espuña y su Parque Regional: pinares, senderos y las Pozas de la Fuente Caliente.</p>
+            <menu class="overlay-actions">
+              <li><button type="button" class="like-btn" aria-pressed="false" aria-label="Marcar Me gusta en Mula" data-like="mula">
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path class="heart" d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2 0 3.8 1.1 5.3 3 1.5-1.9 3.3-3 5.3-3 3.7 0 5.8 3.8 4.3 7.2C19.500 16.400 12 21 12 21z"/></svg>
+              </button></li>
+              <li><a class="link-btn" href="https://www.mula.es" target="_blank" rel="noopener noreferrer" aria-label="Web oficial del municipio de Mula (se abre en pestaña nueva)">
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M14 3h7v7h-2V6.400l-9.300 9.300-1.400-1.400L17.600 5H14V3zM5 5h6v2H7v10h10v-4h2v6H5V5z"/></svg>
+              </a></li>
+            </menu>
+          </figcaption>
+        </figure>
+        <header class="card-body">
+          <h2 class="card-title">Mula</h2>
+          <p class="card-desc">Sierra Espuña y su Parque Regional: pinares, senderos y las Pozas de la Fuente Caliente.</p>
+        </header>
+        <footer class="card-actions">
+          <input type="checkbox" id="guardar-mula" class="save-toggle">
+          <label for="guardar-mula" class="save-btn"><span class="save-off">Guardar en mi ruta</span><span class="save-on">Guardado en mi ruta</span></label>
+        </footer>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>© 2026 MurciaGram · Proyecto académico para la Consejería de Turismo de la Región de Murcia.</p>
+  </footer>
+  <script type="module" src="session.js"></script>
+</body>
+</html>

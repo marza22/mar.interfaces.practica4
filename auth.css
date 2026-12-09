@@ -1,0 +1,235 @@
+/* ==========================================================
+   MurciaGram · Formularios de registro y login
+   Sistema de diseño documentado en design.md
+   ========================================================== */
+
+:root {
+  /* Color */
+  --primario: #0f5c7a;
+  --primario-oscuro: #0b4a63;
+  --peligro: #c0392b;
+  --error-texto: #a93226;
+  --error-fondo: #fdf1ef;
+  --exito: #2f6b4f;
+  --ok-fondo: #e6f3ec;
+  --acento: #f2c94c;
+  --tinta: #1b2a33;
+  --tinta-suave: #4a5a63;
+  --fondo: #f3f6f2;
+  --borde: #c9d4cc;
+  --deshabilitado: #eef1ee;
+
+  /* Forma */
+  --radio-card: 20px;
+  --radio-campo: 12px;
+  --sombra-card: 0 4px 14px rgb(27 42 51 / 0.1), 0 14px 30px -10px rgb(27 42 51 / 0.18);
+  --anillo-foco: 0 0 0 4px rgb(15 92 122 / 0.22);
+  --anillo-error: 0 0 0 4px rgb(192 57 43 / 0.18);
+
+  /* Espaciado (escala de 4) */
+  --s1: 0.25rem; --s2: 0.5rem; --s3: 0.75rem; --s4: 1rem; --s5: 1.5rem; --s6: 2rem;
+
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-rebote: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--tinta);
+  background: var(--fondo);
+}
+
+/* ---------- Cabecera (idéntica a la web principal) ---------- */
+.site-header {
+  position: relative;
+  background: var(--primario);
+  color: #fff;
+  padding: 1.25rem var(--s4);
+}
+.brand {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 2.1rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: inherit;
+  text-decoration: none;
+}
+.user-nav { position: absolute; top: 1rem; right: 1rem; }
+.user-link {
+  display: grid; place-items: center;
+  width: 44px; height: 44px; border-radius: 50%;
+  background: rgb(255 255 255 / 0.15); color: #fff;
+  transition: background 0.2s var(--ease), transform 0.25s var(--ease-rebote);
+}
+.user-link svg { fill: currentColor; }
+.user-link:hover { background: var(--acento); color: var(--tinta); transform: scale(1.08); }
+
+a { color: var(--primario); }
+:focus-visible { outline: 3px solid var(--acento); outline-offset: 3px; }
+.site-header :focus-visible { outline-color: #fff; }
+
+/* ---------- Tarjeta del formulario (base = móvil) ---------- */
+.auth-main { flex: 1; display: grid; place-items: start center; padding: var(--s5) var(--s4); }
+
+.auth-card {
+  width: 100%;
+  max-width: 440px;
+  background: #fff;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-card);
+  box-shadow: var(--sombra-card);
+  padding: var(--s5) var(--s4);
+}
+.auth-card--wide { max-width: 720px; }
+
+.auth-card h1 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+.lead { margin: var(--s2) 0 var(--s5); color: var(--tinta-suave); }
+
+/* ---------- Estructura del formulario ---------- */
+fieldset {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--s4);
+  margin: 0 0 var(--s5);
+  padding: var(--s4) 0 0;
+  border: 0;
+  border-top: 2px solid var(--acento);
+}
+legend { padding: 0 var(--s3) 0 0; font-weight: 700; color: var(--primario); font-size: 1.05rem; }
+#login-form { display: grid; gap: var(--s4); }
+
+.field { display: grid; gap: var(--s1); align-content: start; min-width: 0; }
+.field label { font-weight: 700; font-size: 0.95rem; }
+.optional, .hint-inline { font-weight: 400; color: var(--tinta-suave); }
+
+/* ---------- Campos ---------- */
+input[type="text"], input[type="email"], input[type="password"], input[type="tel"], input[type="date"], select {
+  width: 100%;
+  height: 48px;
+  padding: 0 var(--s4);
+  font: inherit;
+  color: var(--tinta);
+  background: #fff;
+  border: 2px solid var(--borde);
+  border-radius: var(--radio-campo);
+  transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease), background 0.2s var(--ease);
+}
+input::placeholder { color: #66757d; font-style: italic; }
+input:hover:not(:disabled), select:hover:not(:disabled) { border-color: var(--primario); }
+input:focus, select:focus { outline: none; border-color: var(--primario); box-shadow: var(--anillo-foco); }
+input:disabled, select:disabled { background: var(--deshabilitado); color: #6f7e77; cursor: not-allowed; }
+
+/* Iconos dentro de los campos */
+.input-wrap { position: relative; }
+.icon-lead { position: absolute; left: 0.9rem; top: 50%; transform: translateY(-50%); fill: var(--tinta-suave); pointer-events: none; }
+input.has-icon { padding-left: 2.8rem; }
+input.has-toggle { padding-right: 3.2rem; }
+.input-wrap:focus-within .icon-lead { fill: var(--primario); }
+
+.toggle-pass {
+  position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+  display: grid; place-items: center; width: 44px; height: 40px;
+  border: 0; border-radius: 10px; background: transparent; color: var(--tinta-suave); cursor: pointer;
+  transition: background 0.2s var(--ease), color 0.2s var(--ease);
+}
+.toggle-pass svg { fill: currentColor; }
+.toggle-pass:hover { background: rgb(15 92 122 / 0.1); color: var(--primario); }
+.toggle-pass:active { background: rgb(15 92 122 / 0.2); }
+.toggle-pass .eye-off { display: none; }
+.toggle-pass.is-visible .eye { display: none; }
+.toggle-pass.is-visible .eye-off { display: block; }
+
+/* Ayuda y errores */
+.hint { margin: 0; font-size: 0.85rem; color: var(--tinta-suave); }
+.error { margin: 0; min-height: 0; font-size: 0.85rem; font-weight: 700; color: var(--error-texto); }
+.field.has-error input, .field.has-error select { border-color: var(--peligro); background: var(--error-fondo); }
+.field.has-error input:focus { box-shadow: var(--anillo-error); }
+
+/* Casilla de privacidad */
+.field--check { grid-template-columns: auto 1fr; column-gap: var(--s3); align-items: start; margin-bottom: var(--s5); }
+.field--check input { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--primario); }
+.field--check label { font-weight: 400; }
+.field--check .error { grid-column: 1 / -1; }
+
+/* Aviso legal desplegable */
+.legal {
+  margin: 0 0 var(--s4); padding: var(--s3) var(--s4);
+  background: var(--fondo); border: 1px solid var(--borde); border-radius: var(--radio-campo);
+  font-size: 0.9rem;
+}
+.legal summary { cursor: pointer; font-weight: 700; color: var(--primario); }
+.legal ul { margin: var(--s3) 0 0; padding-left: 1.1rem; display: grid; gap: var(--s2); }
+
+/* ---------- Botones ---------- */
+.btn {
+  display: inline-flex; justify-content: center; align-items: center; gap: var(--s2);
+  width: 100%; height: 50px; padding: 0 var(--s5);
+  font: inherit; font-weight: 700; border: 2px solid transparent; border-radius: 999px; cursor: pointer;
+  transition: background 0.25s var(--ease), transform 0.2s var(--ease-rebote), box-shadow 0.25s var(--ease);
+}
+.btn--primary { background: var(--primario); color: #fff; box-shadow: 0 6px 16px -6px rgb(15 92 122 / 0.6); }
+.btn--primary:hover:not(:disabled) { background: var(--primario-oscuro); transform: translateY(-1px); }
+.btn--primary:active:not(:disabled) { transform: scale(0.98); box-shadow: none; }
+.btn--primary:focus-visible { outline: 3px solid var(--acento); outline-offset: 3px; }
+.btn:disabled { background: #8aa7b3; color: #fff; box-shadow: none; cursor: not-allowed; }
+.btn.is-loading::after {
+  content: ""; width: 1rem; height: 1rem; border-radius: 50%;
+  border: 3px solid rgb(255 255 255 / 0.4); border-top-color: #fff;
+  animation: girar 0.8s linear infinite;
+}
+@keyframes girar { to { transform: rotate(360deg); } }
+
+.switch { margin: var(--s5) 0 0; text-align: center; color: var(--tinta-suave); }
+.switch a { font-weight: 700; }
+
+/* ---------- Mensajes de estado ---------- */
+.status { margin: 0 0 var(--s4); padding: var(--s3) var(--s4); border-radius: var(--radio-campo); border: 2px solid; font-weight: 700; }
+.status[hidden] { display: none; }
+.status--error { background: var(--error-fondo); border-color: var(--peligro); color: #7a1f16; }
+.status--ok { background: var(--ok-fondo); border-color: var(--exito); color: #1f4d37; }
+
+.site-footer { padding: var(--s4); text-align: center; font-size: 0.85rem; background: var(--tinta); color: #dfe7e2; }
+.site-footer p { margin: 0; }
+
+/* ---------- Tableta y escritorio: formulario a 2 columnas ---------- */
+@media (width >= 600px) {
+  .auth-main { padding: var(--s6) var(--s5); }
+  .auth-card { padding: var(--s6); }
+  .auth-card h1 { font-size: 2rem; }
+  fieldset { grid-template-columns: 1fr 1fr; gap: var(--s4) var(--s5); }
+  legend { grid-column: 1 / -1; }
+  .field--wide { grid-column: 1 / -1; }
+  .btn { width: auto; min-width: 220px; }
+  #registro-form .btn { display: flex; margin-inline: auto; }
+  #login-form .btn { width: 100%; }
+}
+@media (width > 800px) {
+  .site-header { padding-inline: 2rem; }
+  .user-nav { right: 2rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+/* ---------- Saludo y salida (cuando hay sesión) ---------- */
+.user-nav { display: flex; align-items: center; gap: 0.5rem; }
+.user-link[hidden], .user-greeting[hidden], .logout-btn[hidden] { display: none; }
+.user-greeting { display: none; margin: 0; font-size: 0.9rem; }
+.logout-btn { height: 40px; padding: 0 1rem; border: 0; border-radius: 999px; font: inherit; font-weight: 700;
+  background: #fff; color: var(--primario); cursor: pointer; transition: background 0.2s var(--ease); }
+.logout-btn:hover { background: var(--acento); color: var(--tinta); }
+@media (width >= 600px) { .user-greeting { display: block; } }
